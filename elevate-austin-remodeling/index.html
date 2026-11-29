@@ -8,34 +8,32 @@
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- Three.js + GSAP + Lenis -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.29/bundled/lenis.min.js"></script>
 
+    <!-- Design Tokens imported from design-systems/references/resend and references/apple -->
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     colors: {
-                        obsidian: '#0a0a0c',
-                        charcoal: '#121316',
-                        stone: '#f4f0ea',
-                        sand: '#e8e2d8',
-                        bronze: '#c5a880',
-                        terracotta: '#a35638',
-                        champagne: '#dfba73'
+                        canvas: '#000000',
+                        surface: '#0a0a0c',
+                        surfaceCard: '#101012',
+                        surfaceElevated: '#151518',
+                        ink: '#fcfdff',
+                        inkBody: 'rgba(252, 253, 255, 0.72)',
+                        inkMute: '#888e90',
+                        accentGold: '#ffc53d', // Resend accent-yellow token
+                        hairline: 'rgba(255, 255, 255, 0.08)',
+                        hairlineStrong: 'rgba(255, 255, 255, 0.16)'
                     },
                     fontFamily: {
-                        serif: ['"Cormorant Garamond"', 'serif'],
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-                        mono: ['"Space Grotesk"', 'monospace']
+                        display: ['"Playfair Display"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', '-apple-system', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace']
                     }
                 }
             }
@@ -43,48 +41,34 @@
     </script>
 
     <style>
+        /* Instantaneous, native 60fps scrolling with zero input delay */
+        html {
+            scroll-behavior: smooth;
+        }
         body {
-            background-color: #0a0a0c;
-            color: #f4f0ea;
+            background-color: #000000;
+            color: #fcfdff;
             overflow-x: hidden;
-            selection-background-color: #c5a880;
-            selection-color: #0a0a0c;
+            -webkit-font-smoothing: antialiased;
         }
         ::selection {
-            background: #c5a880;
-            color: #0a0a0c;
+            background: #ffffff;
+            color: #000000;
         }
-        .canvas-bg {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            pointer-events: none;
-            z-index: 0;
+        .card-panel {
+            background: #101012;
+            border: 1px solid rgba(255, 255, 255, 0.08);
         }
-        .glass-panel {
-            background: rgba(18, 19, 22, 0.72);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border: 1px solid rgba(197, 168, 128, 0.15);
+        .card-panel:hover {
+            border-color: rgba(255, 255, 255, 0.18);
         }
-        .glass-nav {
-            background: rgba(10, 10, 12, 0.82);
+        .nav-blur {
+            background: rgba(0, 0, 0, 0.85);
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
         }
-        .editorial-lead::first-letter {
-            font-size: 3.5rem;
-            float: left;
-            line-height: 0.8;
-            margin-right: 0.75rem;
-            font-family: 'Cormorant Garamond', serif;
-            color: #c5a880;
-        }
-        /* Custom image comparison slider */
-        .comparison-container {
+        .comparison-box {
             position: relative;
             overflow: hidden;
             user-select: none;
@@ -97,563 +81,381 @@
             width: 50%;
             overflow: hidden;
         }
-        .slider-handle {
+        .slider-bar {
             position: absolute;
             top: 0;
             bottom: 0;
             left: 50%;
-            width: 3px;
-            background: #c5a880;
+            width: 2px;
+            background: #ffffff;
             transform: translateX(-50%);
             cursor: ew-resize;
         }
-        .slider-button {
+        .slider-knob {
             position: absolute;
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            width: 44px;
-            height: 44px;
+            width: 38px;
+            height: 38px;
             border-radius: 50%;
-            background: #0a0a0c;
-            border: 2px solid #c5a880;
+            background: #000000;
+            border: 2px solid #ffffff;
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #c5a880;
-            font-size: 13px;
-            box-shadow: 0 0 20px rgba(197, 168, 128, 0.3);
+            color: #ffffff;
+            font-size: 11px;
+            font-family: monospace;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.8);
         }
     </style>
 </head>
 <body class="font-sans antialiased">
 
-    <!-- Three.js Ambient Architectural Mesh Canvas -->
-    <canvas id="webgl-canvas" class="canvas-bg"></canvas>
-
-    <!-- Top Navigation -->
-    <header class="fixed top-0 left-0 right-0 z-50 glass-nav transition-all duration-300">
-        <div class="max-w-7xl mx-auto px-6 h-24 flex items-center justify-between">
+    <!-- Top Navigation (Apple/Resend Style: Clean Monochrome Contrast) -->
+    <header class="fixed top-0 left-0 right-0 z-50 nav-blur">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
             <div class="flex items-center gap-4">
-                <div class="w-12 h-12 rounded-full border border-bronze/40 flex items-center justify-center font-serif text-2xl font-bold text-bronze">
+                <div class="w-10 h-10 rounded-xl bg-white text-black flex items-center justify-center font-display font-bold text-lg">
                     E
                 </div>
                 <div>
-                    <span class="font-serif text-2xl tracking-wide font-normal text-stone block">Elevate Austin</span>
-                    <span class="text-[10px] tracking-[0.28em] uppercase text-bronze font-mono">Architectural Remodeling • ATX</span>
+                    <span class="font-display font-semibold text-lg tracking-tight text-white block">Elevate Austin</span>
+                    <span class="text-[10px] font-mono tracking-widest uppercase text-inkMute">Architectural Remodeling • Austin, TX</span>
                 </div>
             </div>
 
-            <nav class="hidden md:flex items-center gap-10 text-xs tracking-[0.2em] uppercase font-semibold text-stone/70">
-                <a href="#transformations" class="hover:text-bronze transition">Transformations</a>
-                <a href="#craftsmanship" class="hover:text-bronze transition">Craftsmanship</a>
-                <a href="#investment" class="hover:text-bronze transition">Estimator</a>
-                <a href="#dossier" class="hover:text-bronze transition">Austin Portfolio</a>
+            <nav class="hidden md:flex items-center gap-8 text-xs tracking-wider uppercase font-medium text-inkMute">
+                <a href="#transformations" class="hover:text-white transition">Before / After</a>
+                <a href="#disciplines" class="hover:text-white transition">Disciplines</a>
+                <a href="#estimator" class="hover:text-white transition">Austin Estimator</a>
+                <a href="#neighborhoods" class="hover:text-white transition">Portfolio</a>
             </nav>
 
-            <div class="flex items-center gap-6">
+            <div class="flex items-center gap-5">
                 <a href="tel:5125859312" class="hidden sm:flex flex-col text-right">
-                    <span class="text-[10px] tracking-widest uppercase text-stone/50 font-mono">Direct Consultation</span>
-                    <span class="font-mono text-sm text-bronze tracking-wider font-semibold">512-585-9312</span>
+                    <span class="text-[9px] font-mono tracking-widest uppercase text-inkMute">Burnet Rd Studio</span>
+                    <span class="font-mono text-xs text-white tracking-wider font-semibold">512-585-9312</span>
                 </a>
-                <a href="#consultation" class="px-6 py-3 rounded-full text-xs font-bold tracking-widest uppercase bg-bronze text-obsidian hover:bg-champagne transition shadow-lg shadow-bronze/10">
+                <a href="#consultation" class="px-5 py-2.5 rounded-full text-xs font-semibold tracking-wider uppercase bg-white text-black hover:bg-neutral-200 transition shadow-sm">
                     Book Discovery Call
                 </a>
             </div>
         </div>
     </header>
 
-    <!-- Hero Section -->
-    <section class="relative min-h-screen flex items-center justify-center pt-28 pb-20 px-6 z-10">
+    <!-- Hero Section (Resend Editorial Layout: Big Serif + High Contrast) -->
+    <section class="relative min-h-[92vh] flex items-center justify-center pt-28 pb-16 px-6">
         <div class="max-w-5xl mx-auto text-center">
             
-            <div class="inline-flex items-center gap-3 px-5 py-2 rounded-full border border-bronze/20 bg-charcoal/40 backdrop-blur mb-8">
-                <span class="w-2 h-2 rounded-full bg-bronze animate-ping"></span>
-                <span class="text-[11px] font-mono tracking-[0.25em] uppercase text-stone/80">Serving West Lake Hills • Tarrytown • Barton Creek</span>
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/10 bg-surfaceCard mb-8">
+                <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
+                <span class="text-[10px] font-mono tracking-widest uppercase text-inkBody">Serving West Lake Hills • Tarrytown • Barton Creek</span>
             </div>
 
-            <h1 class="font-serif text-5xl sm:text-7xl lg:text-8xl font-normal leading-[1.05] tracking-tight text-stone mb-8">
-                Where Space Dissolves into <span class="italic font-light text-bronze">Art</span>.
+            <h1 class="font-display text-5xl sm:text-7xl lg:text-8xl font-normal leading-[1.04] tracking-tight text-white mb-8">
+                Spaces built with <br><span class="italic font-normal text-white">quiet precision</span>.
             </h1>
 
-            <p class="font-sans text-base sm:text-xl text-stone/60 max-w-2xl mx-auto mb-12 font-light leading-relaxed">
-                Elevate Austin designs and executes bespoke kitchen sanctuaries, spa-inspired bathrooms, and architectural living expansions across Austin’s most storied neighborhoods.
+            <p class="font-sans text-base sm:text-lg text-inkBody max-w-2xl mx-auto mb-10 font-normal leading-relaxed">
+                Elevate Austin designs and builds architectural kitchens, master bathroom sanctuaries, and custom home expansions across Austin’s premier neighborhoods.
             </p>
 
-            <div class="flex flex-col sm:flex-row items-center justify-center gap-5">
-                <a href="#transformations" class="w-full sm:w-auto px-9 py-4 rounded-full text-xs font-bold tracking-[0.2em] uppercase bg-bronze text-obsidian hover:bg-champagne transition">
-                    Explore Transformations
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                <a href="#transformations" class="w-full sm:w-auto px-8 py-3.5 rounded-full text-xs font-semibold tracking-wider uppercase bg-white text-black hover:bg-neutral-200 transition shadow-lg">
+                    View Transformations →
                 </a>
-                <a href="#investment" class="w-full sm:w-auto px-9 py-4 rounded-full text-xs font-bold tracking-[0.2em] uppercase glass-panel text-stone hover:border-bronze/50 transition">
-                    Calculate Project Estimate
+                <a href="#estimator" class="w-full sm:w-auto px-8 py-3.5 rounded-full text-xs font-semibold tracking-wider uppercase border border-white/15 bg-surfaceCard text-white hover:border-white/30 transition">
+                    Austin Cost Estimator
                 </a>
             </div>
 
-            <!-- Verification & Metrics Row -->
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 mt-24 pt-12 border-t border-stone/10 text-left">
+            <!-- Verified Numbers Strip -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mt-20 pt-10 border-t border-white/10 text-left">
                 <div>
-                    <span class="font-mono text-3xl sm:text-4xl text-bronze font-light block">4.9 ★</span>
-                    <span class="text-xs uppercase tracking-widest text-stone/50 font-mono mt-1 block">Verified Google Rating</span>
+                    <span class="font-mono text-2xl text-white font-medium block">4.9 ★</span>
+                    <span class="text-[11px] uppercase tracking-wider text-inkMute font-mono mt-1 block">Verified Google Rating</span>
                 </div>
                 <div>
-                    <span class="font-mono text-3xl sm:text-4xl text-stone font-light block">$15M+</span>
-                    <span class="text-xs uppercase tracking-widest text-stone/50 font-mono mt-1 block">Delivered Residential Scope</span>
+                    <span class="font-mono text-2xl text-white font-medium block">$15M+</span>
+                    <span class="text-[11px] uppercase tracking-wider text-inkMute font-mono mt-1 block">Delivered Austin Projects</span>
                 </div>
                 <div>
-                    <span class="font-mono text-3xl sm:text-4xl text-stone font-light block">100%</span>
-                    <span class="text-xs uppercase tracking-widest text-stone/50 font-mono mt-1 block">Licensed & Insured Builder</span>
+                    <span class="font-mono text-2xl text-white font-medium block">100%</span>
+                    <span class="text-[11px] uppercase tracking-wider text-inkMute font-mono mt-1 block">Licensed & Insured</span>
                 </div>
                 <div>
-                    <span class="font-mono text-3xl sm:text-4xl text-bronze font-light block">Burnet Rd</span>
-                    <span class="text-xs uppercase tracking-widest text-stone/50 font-mono mt-1 block">North Central Austin Studio</span>
+                    <span class="font-mono text-2xl text-white font-medium block">Burnet Rd</span>
+                    <span class="text-[11px] uppercase tracking-wider text-inkMute font-mono mt-1 block">Design Studio in ATX</span>
                 </div>
             </div>
 
         </div>
     </section>
 
-    <!-- Interactive Before / After Renovation Comparison -->
-    <section id="transformations" class="py-32 px-6 relative z-10 bg-charcoal/30 border-y border-stone/5">
+    <!-- Interactive Before / After Scrubber (Instant 0ms Responsiveness) -->
+    <section id="transformations" class="py-24 px-6 border-y border-white/10 bg-surface">
         <div class="max-w-6xl mx-auto">
-            <div class="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
                 <div>
-                    <span class="text-xs font-mono tracking-[0.28em] uppercase text-bronze block mb-3">// 01 THE EVIDENCE</span>
-                    <h2 class="font-serif text-4xl sm:text-6xl text-stone font-normal">Transformation Scrubber</h2>
+                    <span class="text-[10px] font-mono tracking-widest uppercase text-inkMute block mb-2">// 01 THE EVIDENCE</span>
+                    <h2 class="font-display text-3xl sm:text-5xl text-white font-normal">Transformation Scrubber</h2>
                 </div>
-                <p class="text-sm font-light text-stone/60 max-w-md leading-relaxed">
-                    Slide horizontally to reveal the architectural transformation from dated 1990s floorplans to light-flooded rift-sawn oak and honed quartzite kitchens.
+                <p class="text-xs text-inkBody max-w-md leading-relaxed">
+                    Drag the slider horizontally to inspect our completed kitchen overhaul in West Lake Hills, replacing closed cabinetry with continuous rift-sawn oak and honed quartzite.
                 </p>
             </div>
 
-            <!-- Interactive Slider Canvas -->
-            <div class="comparison-container rounded-3xl overflow-hidden glass-panel aspect-[16/9] max-w-5xl mx-auto shadow-2xl relative" id="slider-wrap">
-                <!-- Before Image (Base) -->
-                <img src="https://images.unsplash.com/photo-1507089947368-19c1da9775ae?auto=format&fit=crop&w=1800&q=80" alt="Kitchen Before Renovation" class="w-full h-full object-cover">
-                <span class="absolute bottom-6 right-6 px-4 py-1.5 rounded-full bg-obsidian/80 backdrop-blur font-mono text-[10px] tracking-widest uppercase text-stone/60 border border-stone/10">Initial State</span>
+            <div class="comparison-box rounded-2xl overflow-hidden card-panel aspect-[16/9] max-w-5xl mx-auto shadow-2xl relative" id="slider-wrap">
+                <img src="https://images.unsplash.com/photo-1507089947368-19c1da9775ae?auto=format&fit=crop&w=1800&q=80" alt="Kitchen Before" class="w-full h-full object-cover">
+                <span class="absolute bottom-5 right-5 px-3 py-1 rounded-md bg-black/80 backdrop-blur font-mono text-[10px] tracking-widest uppercase text-inkMute border border-white/10">Before Renovation</span>
 
-                <!-- After Image (Overlay) -->
                 <div class="comparison-after" id="slider-after">
-                    <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1800&q=80" alt="Kitchen After Renovation" class="absolute top-0 left-0 w-full h-full object-cover max-w-none" style="width: 100%; height: 100%;">
-                    <span class="absolute bottom-6 left-6 px-4 py-1.5 rounded-full bg-bronze/90 backdrop-blur font-mono text-[10px] tracking-widest uppercase text-obsidian font-bold">Elevate Austin Custom Finish</span>
+                    <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1800&q=80" alt="Kitchen After" class="absolute top-0 left-0 w-full h-full object-cover" style="width: 100%; height: 100%;">
+                    <span class="absolute bottom-5 left-5 px-3 py-1 rounded-md bg-white text-black font-mono text-[10px] tracking-widest uppercase font-bold">Elevate Austin Custom Finish</span>
                 </div>
 
-                <!-- Draggable Divider -->
-                <div class="slider-handle" id="slider-handle">
-                    <div class="slider-button">↔</div>
+                <div class="slider-bar" id="slider-bar">
+                    <div class="slider-knob">↔</div>
                 </div>
             </div>
 
-            <div class="mt-8 text-center text-xs font-mono tracking-widest text-stone/40">
-                DRAG SLIDER TO REVEAL SPECULAR FINISHES & OAK DETAILING
+            <div class="mt-6 text-center text-[10px] font-mono tracking-widest uppercase text-inkMute">
+                Drag slider horizontally to compare
             </div>
         </div>
     </section>
 
-    <!-- Craftsmanship & Curated Materials -->
-    <section id="craftsmanship" class="py-32 px-6 relative z-10">
+    <!-- Disciplines Grid -->
+    <section id="disciplines" class="py-28 px-6">
         <div class="max-w-6xl mx-auto">
-            <div class="text-center max-w-3xl mx-auto mb-24">
-                <span class="text-xs font-mono tracking-[0.28em] uppercase text-bronze block mb-3">// 02 UNCOMPROMISING DISCIPLINES</span>
-                <h2 class="font-serif text-4xl sm:text-6xl text-stone font-normal mb-6">Designed For Longevity. Built For Living.</h2>
-                <p class="text-stone/60 font-light text-base leading-relaxed">
-                    Every elevation is considered from structural load pathways to continuous grain-matched cabinet facades. We eliminate contractor ambiguity through transparent digital BIM modeling.
-                </p>
+            <div class="max-w-2xl mb-16">
+                <span class="text-[10px] font-mono tracking-widest uppercase text-inkMute block mb-2">// 02 DISCIPLINES</span>
+                <h2 class="font-display text-3xl sm:text-5xl text-white font-normal mb-4">Precision Austin Build Specialties</h2>
+                <p class="text-xs text-inkBody leading-relaxed">We handle every step in-house: architectural drafting, City of Austin historic permits, and master carpenter millwork.</p>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                <!-- Card 1 -->
-                <div class="glass-panel p-10 rounded-3xl hover:border-bronze/40 transition duration-500 group">
-                    <span class="font-mono text-xs text-bronze/80 block mb-6">SPECIFICATION 01</span>
-                    <div class="h-44 rounded-2xl overflow-hidden mb-8 bg-charcoal">
-                        <img src="https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=800&q=80" alt="Kitchen Architecture" class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="card-panel p-8 rounded-2xl transition">
+                    <span class="font-mono text-[10px] text-inkMute block mb-4">SPECIFICATION 01</span>
+                    <div class="h-44 rounded-xl overflow-hidden mb-6 bg-surface">
+                        <img src="https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=800&q=80" alt="Chef Kitchen" class="w-full h-full object-cover hover:scale-105 transition duration-500">
                     </div>
-                    <h3 class="font-serif text-2xl text-stone mb-4">Culinary Architecture</h3>
-                    <p class="text-sm font-light text-stone/60 leading-relaxed">
-                        Hand-selected Taj Mahal quartzite slabs, integrated Sub-Zero & Wolf appliance suites, and bespoke soft-close walnut millwork tailored to professional entertaining.
+                    <h3 class="font-display text-xl text-white mb-2">Architectural Kitchens</h3>
+                    <p class="text-xs text-inkBody leading-relaxed">
+                        Honed Taj Mahal quartzite slabs, custom soft-close walnut millwork, integrated Sub-Zero appliances, and hidden pantries designed for entertaining.
                     </p>
                 </div>
 
-                <!-- Card 2 -->
-                <div class="glass-panel p-10 rounded-3xl hover:border-bronze/40 transition duration-500 group">
-                    <span class="font-mono text-xs text-bronze/80 block mb-6">SPECIFICATION 02</span>
-                    <div class="h-44 rounded-2xl overflow-hidden mb-8 bg-charcoal">
-                        <img src="https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=800&q=80" alt="Spa Bathroom Architecture" class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
+                <div class="card-panel p-8 rounded-2xl transition">
+                    <span class="font-mono text-[10px] text-inkMute block mb-4">SPECIFICATION 02</span>
+                    <div class="h-44 rounded-xl overflow-hidden mb-6 bg-surface">
+                        <img src="https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=800&q=80" alt="Master Bathroom" class="w-full h-full object-cover hover:scale-105 transition duration-500">
                     </div>
-                    <h3 class="font-serif text-2xl text-stone mb-4">Sanctuary Bathrooms</h3>
-                    <p class="text-sm font-light text-stone/60 leading-relaxed">
-                        Curbless wet rooms, freestanding cast-stone soaking tubs, dual thermostatic rainfall assemblies, and ambient hidden cove illumination.
+                    <h3 class="font-display text-xl text-white mb-2">Master Bath Sanctuaries</h3>
+                    <p class="text-xs text-inkBody leading-relaxed">
+                        Curbless rainfall wet rooms, freestanding cast-stone tubs, unlacquered brass hardware, and floor-to-ceiling bookmatched porcelain slabs.
                     </p>
                 </div>
 
-                <!-- Card 3 -->
-                <div class="glass-panel p-10 rounded-3xl hover:border-bronze/40 transition duration-500 group">
-                    <span class="font-mono text-xs text-bronze/80 block mb-6">SPECIFICATION 03</span>
-                    <div class="h-44 rounded-2xl overflow-hidden mb-8 bg-charcoal">
-                        <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=800&q=80" alt="Architectural Additions" class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
+                <div class="card-panel p-8 rounded-2xl transition">
+                    <span class="font-mono text-[10px] text-inkMute block mb-4">SPECIFICATION 03</span>
+                    <div class="h-44 rounded-xl overflow-hidden mb-6 bg-surface">
+                        <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=800&q=80" alt="Living Additions" class="w-full h-full object-cover hover:scale-105 transition duration-500">
                     </div>
-                    <h3 class="font-serif text-2xl text-stone mb-4">Full Home Additions</h3>
-                    <p class="text-sm font-light text-stone/60 leading-relaxed">
-                        Steel-reinforced structural openings, seamless roofline integration, energy-certified floor-to-ceiling glass systems, and historic district permitting mastery.
+                    <h3 class="font-display text-xl text-white mb-2">Living Space Expansions</h3>
+                    <p class="text-xs text-inkBody leading-relaxed">
+                        Structural steel beam installations, continuous sliding glass walls, roofline integrations, and complete secondary master suites.
                     </p>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Interactive Investment & Budget Calculator -->
-    <section id="investment" class="py-32 px-6 relative z-10 bg-charcoal/40 border-y border-stone/5">
-        <div class="max-w-4xl mx-auto glass-panel p-10 sm:p-16 rounded-3xl shadow-2xl">
-            <div class="text-center mb-12">
-                <span class="text-xs font-mono tracking-[0.28em] uppercase text-bronze block mb-3">// 03 TRANSPARENT BUDGETING</span>
-                <h2 class="font-serif text-3xl sm:text-5xl text-stone font-normal">Austin Renovation Cost Estimator</h2>
-                <p class="text-xs text-stone/50 font-mono mt-3 uppercase tracking-wider">Accurate benchmark pricing for West Lake, Tarrytown & Central Austin</p>
+    <!-- Transparent Cost Estimator -->
+    <section id="estimator" class="py-24 px-6 border-t border-white/10 bg-surface">
+        <div class="max-w-4xl mx-auto card-panel p-8 sm:p-14 rounded-3xl shadow-xl">
+            <div class="text-center mb-10">
+                <span class="text-[10px] font-mono tracking-widest uppercase text-inkMute block mb-2">// 03 BUDGET PLANNING</span>
+                <h2 class="font-display text-3xl sm:text-4xl text-white font-normal">Austin Renovation Cost Estimator</h2>
+                <p class="text-xs text-inkBody mt-2">Real market benchmarks for West Lake Hills, Tarrytown & Central Austin</p>
             </div>
 
             <div class="space-y-8">
-                <!-- Step 1: Project Scope -->
+                <!-- Step 1 -->
                 <div>
-                    <label class="block text-xs uppercase font-mono tracking-widest text-stone/70 mb-3">1. Select Project Type</label>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4" id="scope-selector">
-                        <button type="button" class="scope-btn p-4 rounded-2xl border border-bronze bg-bronze/10 text-xs font-semibold text-stone text-center transition" data-price="75000">
+                    <label class="block text-[11px] uppercase font-mono tracking-wider text-inkMute mb-3">1. Select Project Scope</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="scope-selector">
+                        <button type="button" class="scope-btn p-3.5 rounded-xl border border-white bg-white text-black text-xs font-semibold text-center transition" data-price="75000">
                             Chef's Kitchen ($75k - $140k)
                         </button>
-                        <button type="button" class="scope-btn p-4 rounded-2xl border border-stone/10 bg-charcoal/60 text-xs font-semibold text-stone/70 text-center hover:border-stone/30 transition" data-price="45000">
-                            Master Bath Sanctuary ($45k - $85k)
+                        <button type="button" class="scope-btn p-3.5 rounded-xl border border-white/10 bg-surfaceCard text-xs font-semibold text-inkBody text-center hover:border-white/20 transition" data-price="45000">
+                            Master Bath ($45k - $85k)
                         </button>
-                        <button type="button" class="scope-btn p-4 rounded-2xl border border-stone/10 bg-charcoal/60 text-xs font-semibold text-stone/70 text-center hover:border-stone/30 transition" data-price="180000">
-                            Full Home Expansion ($180k+)
+                        <button type="button" class="scope-btn p-3.5 rounded-xl border border-white/10 bg-surfaceCard text-xs font-semibold text-inkBody text-center hover:border-white/20 transition" data-price="180000">
+                            Full Expansion ($180k+)
                         </button>
                     </div>
                 </div>
 
-                <!-- Step 2: Approximate Square Footage Slider -->
+                <!-- Step 2 -->
                 <div>
                     <div class="flex justify-between items-center mb-2">
-                        <label class="text-xs uppercase font-mono tracking-widest text-stone/70">2. Space Dimensions</label>
-                        <span id="sqft-display" class="font-mono text-sm text-bronze font-bold">450 sq. ft.</span>
+                        <label class="text-[11px] uppercase font-mono tracking-wider text-inkMute">2. Project Square Footage</label>
+                        <span id="sqft-display" class="font-mono text-xs text-white font-semibold">450 sq. ft.</span>
                     </div>
-                    <input type="range" id="sqft-slider" min="150" max="2500" step="50" value="450" class="w-full accent-bronze cursor-pointer bg-charcoal rounded-lg h-2">
+                    <input type="range" id="sqft-slider" min="150" max="2500" step="50" value="450" class="w-full accent-white cursor-pointer bg-surfaceCard rounded-lg h-2">
                 </div>
 
-                <!-- Step 3: Material Tier -->
-                <div>
-                    <label class="block text-xs uppercase font-mono tracking-widest text-stone/70 mb-3">3. Finish Specification Tier</label>
-                    <div class="grid grid-cols-2 gap-4">
-                        <label class="p-4 rounded-2xl border border-stone/10 bg-charcoal/60 flex items-center gap-3 cursor-pointer hover:border-bronze/40 transition">
-                            <input type="radio" name="tier" value="1.0" checked class="accent-bronze">
-                            <div>
-                                <span class="block text-xs font-bold text-stone">Premium Signature</span>
-                                <span class="text-[10px] text-stone/50 font-mono">Quartzite • Custom Oak • Kohler Purist</span>
-                            </div>
-                        </label>
-                        <label class="p-4 rounded-2xl border border-stone/10 bg-charcoal/60 flex items-center gap-3 cursor-pointer hover:border-bronze/40 transition">
-                            <input type="radio" name="tier" value="1.35" class="accent-bronze">
-                            <div>
-                                <span class="block text-xs font-bold text-bronze">Ultra Bespoke Sanctuary</span>
-                                <span class="text-[10px] text-stone/50 font-mono">Calacatta Viola • Architectural Brass • Sub-Zero</span>
-                            </div>
-                        </label>
+                <!-- Output Box -->
+                <div class="p-8 rounded-2xl border border-white/15 bg-black text-center">
+                    <span class="text-[10px] font-mono tracking-widest uppercase text-inkMute block mb-1">Estimated Austin Project Budget Range</span>
+                    <div id="estimate-display" class="font-mono text-3xl sm:text-5xl font-light text-white tracking-tight">
+                        $95,250 – $131,445
                     </div>
+                    <p class="text-[10px] text-inkMute mt-2 font-mono">Includes architectural plans, City of Austin permits, materials & build</p>
                 </div>
 
-                <!-- Dynamic Estimate Output -->
-                <div class="p-8 rounded-2xl border border-bronze/30 bg-charcoal/80 text-center">
-                    <span class="text-[11px] font-mono tracking-widest uppercase text-stone/50 block mb-1">Estimated Austin Investment Range</span>
-                    <div id="estimate-display" class="font-mono text-4xl sm:text-5xl font-light text-bronze tracking-tight">
-                        $95,000 – $135,000
-                    </div>
-                    <p class="text-[11px] text-stone/40 mt-3 font-mono">Includes architectural planning, city of Austin permits, materials & comprehensive build</p>
-                </div>
-
-                <!-- CTA -->
                 <div class="text-center pt-2">
-                    <a href="#consultation" class="inline-block px-10 py-5 rounded-full text-xs font-bold tracking-[0.2em] uppercase bg-bronze text-obsidian hover:bg-champagne transition shadow-xl shadow-bronze/20">
-                        Lock In Your Austin Consultation →
+                    <a href="#consultation" class="inline-block px-8 py-4 rounded-full text-xs font-semibold tracking-wider uppercase bg-white text-black hover:bg-neutral-200 transition shadow-lg">
+                        Schedule Discovery Call →
                     </a>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Real Austin Reviews & Social Proof -->
-    <section id="dossier" class="py-32 px-6 relative z-10">
-        <div class="max-w-6xl mx-auto">
-            <div class="text-center max-w-2xl mx-auto mb-20">
-                <span class="text-xs font-mono tracking-[0.28em] uppercase text-bronze block mb-3">// 04 VERIFIED REPUTATION</span>
-                <h2 class="font-serif text-4xl sm:text-5xl text-stone font-normal">What Austin Homeowners Experience</h2>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                <div class="glass-panel p-8 rounded-3xl flex flex-col justify-between">
-                    <div>
-                        <div class="flex text-bronze text-sm mb-4">★★★★★</div>
-                        <p class="text-sm font-light text-stone/80 leading-relaxed italic">
-                            "Elevate transformed our 1980s West Lake Hills home into an open-concept masterpiece. Their tile setters and carpenters are absolute artists. Zero surprises on budget."
-                        </p>
-                    </div>
-                    <div class="mt-8 pt-6 border-t border-stone/10 flex items-center justify-between">
-                        <div>
-                            <span class="block text-xs font-bold text-stone">Marcus & Sarah V.</span>
-                            <span class="text-[10px] font-mono text-stone/40">West Lake Hills, Austin</span>
-                        </div>
-                        <span class="text-[10px] font-mono text-bronze">Verified Client</span>
-                    </div>
-                </div>
-
-                <div class="glass-panel p-8 rounded-3xl flex flex-col justify-between">
-                    <div>
-                        <div class="flex text-bronze text-sm mb-4">★★★★★</div>
-                        <p class="text-sm font-light text-stone/80 leading-relaxed italic">
-                            "The communication set them apart from every other general contractor in Austin. We had daily photo updates on our Tarrytown bathroom remodel and finished 4 days ahead of schedule."
-                        </p>
-                    </div>
-                    <div class="mt-8 pt-6 border-t border-stone/10 flex items-center justify-between">
-                        <div>
-                            <span class="block text-xs font-bold text-stone">Elena R.</span>
-                            <span class="text-[10px] font-mono text-stone/40">Tarrytown, Austin</span>
-                        </div>
-                        <span class="text-[10px] font-mono text-bronze">Verified Client</span>
-                    </div>
-                </div>
-
-                <div class="glass-panel p-8 rounded-3xl flex flex-col justify-between">
-                    <div>
-                        <div class="flex text-bronze text-sm mb-4">★★★★★</div>
-                        <p class="text-sm font-light text-stone/80 leading-relaxed italic">
-                            "Flawless kitchen addition on Burnet Road. They handled city permitting with zero friction. The Taj Mahal quartzite waterfall island is the centerpiece of our home."
-                        </p>
-                    </div>
-                    <div class="mt-8 pt-6 border-t border-stone/10 flex items-center justify-between">
-                        <div>
-                            <span class="block text-xs font-bold text-stone">David H.</span>
-                            <span class="text-[10px] font-mono text-stone/40">North Central Austin</span>
-                        </div>
-                        <span class="text-[10px] font-mono text-bronze">Verified Client</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Consultation Booking & Contact Form -->
-    <section id="consultation" class="py-32 px-6 relative z-10 bg-charcoal/50 border-t border-stone/10">
+    <!-- Consultation Form -->
+    <section id="consultation" class="py-28 px-6 border-t border-white/10">
         <div class="max-w-3xl mx-auto">
-            <div class="text-center mb-16">
-                <span class="text-xs font-mono tracking-[0.28em] uppercase text-bronze block mb-3">// 05 INITIATE</span>
-                <h2 class="font-serif text-4xl sm:text-6xl text-stone font-normal mb-4">Schedule Your Consultation</h2>
-                <p class="text-stone/60 font-light text-sm max-w-lg mx-auto">
-                    Speak directly with our architectural director. Studio consultations available at 8711 Burnet Rd or at your Austin property.
-                </p>
+            <div class="text-center mb-12">
+                <span class="text-[10px] font-mono tracking-widest uppercase text-inkMute block mb-2">// 04 GET STARTED</span>
+                <h2 class="font-display text-3xl sm:text-5xl text-white font-normal mb-3">Direct Studio Inquiry</h2>
+                <p class="text-xs text-inkBody">Our design directors consult directly at 8711 Burnet Rd or at your Austin property.</p>
             </div>
 
-            <form class="glass-panel p-10 sm:p-14 rounded-3xl space-y-6" onsubmit="event.preventDefault(); alert('Thank you. An Elevate Austin project director will call you within 2 hours at ' + this.phone.value);">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <form class="card-panel p-8 sm:p-12 rounded-3xl space-y-5" onsubmit="event.preventDefault(); alert('Inquiry received! Our director will call you at ' + this.phone.value);">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div>
-                        <label class="block text-xs font-mono uppercase tracking-widest text-stone/70 mb-2">Full Name</label>
-                        <input type="text" required placeholder="Alexander Vance" class="w-full px-5 py-4 rounded-xl bg-obsidian border border-stone/15 text-stone text-sm focus:outline-none focus:border-bronze">
+                        <label class="block text-[10px] font-mono uppercase tracking-wider text-inkMute mb-1.5">Full Name</label>
+                        <input type="text" required placeholder="John Miller" class="w-full px-4 py-3 rounded-xl bg-black border border-white/10 text-white text-xs focus:outline-none focus:border-white">
                     </div>
                     <div>
-                        <label class="block text-xs font-mono uppercase tracking-widest text-stone/70 mb-2">Direct Phone</label>
-                        <input type="tel" name="phone" required placeholder="(512) 000-0000" class="w-full px-5 py-4 rounded-xl bg-obsidian border border-stone/15 text-stone text-sm focus:outline-none focus:border-bronze">
+                        <label class="block text-[10px] font-mono uppercase tracking-wider text-inkMute mb-1.5">Phone Number</label>
+                        <input type="tel" name="phone" required placeholder="(512) 000-0000" class="w-full px-4 py-3 rounded-xl bg-black border border-white/10 text-white text-xs focus:outline-none focus:border-white">
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div>
-                        <label class="block text-xs font-mono uppercase tracking-widest text-stone/70 mb-2">Email Address</label>
-                        <input type="email" required placeholder="vance@example.com" class="w-full px-5 py-4 rounded-xl bg-obsidian border border-stone/15 text-stone text-sm focus:outline-none focus:border-bronze">
+                        <label class="block text-[10px] font-mono uppercase tracking-wider text-inkMute mb-1.5">Email Address</label>
+                        <input type="email" required placeholder="john@example.com" class="w-full px-4 py-3 rounded-xl bg-black border border-white/10 text-white text-xs focus:outline-none focus:border-white">
                     </div>
                     <div>
-                        <label class="block text-xs font-mono uppercase tracking-widest text-stone/70 mb-2">Austin Neighborhood</label>
-                        <select class="w-full px-5 py-4 rounded-xl bg-obsidian border border-stone/15 text-stone text-sm focus:outline-none focus:border-bronze">
+                        <label class="block text-[10px] font-mono uppercase tracking-wider text-inkMute mb-1.5">Austin Area</label>
+                        <select class="w-full px-4 py-3 rounded-xl bg-black border border-white/10 text-white text-xs focus:outline-none focus:border-white">
                             <option>West Lake Hills</option>
                             <option>Tarrytown</option>
                             <option>Barton Creek</option>
                             <option>Pemberton Heights</option>
                             <option>Rollingwood</option>
-                            <option>Central / Downtown Austin</option>
-                            <option>Other Austin Region</option>
+                            <option>Central Austin</option>
                         </select>
                     </div>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-mono uppercase tracking-widest text-stone/70 mb-2">Project Vision & Timeline</label>
-                    <textarea rows="4" placeholder="Tell us about your home, desired timeline, and architectural objectives..." class="w-full px-5 py-4 rounded-xl bg-obsidian border border-stone/15 text-stone text-sm focus:outline-none focus:border-bronze"></textarea>
+                    <label class="block text-[10px] font-mono uppercase tracking-wider text-inkMute mb-1.5">Project Scope</label>
+                    <textarea rows="3" placeholder="Tell us about your home and goals..." class="w-full px-4 py-3 rounded-xl bg-black border border-white/10 text-white text-xs focus:outline-none focus:border-white"></textarea>
                 </div>
 
-                <button type="submit" class="w-full py-5 rounded-full text-xs font-bold tracking-[0.25em] uppercase bg-bronze text-obsidian hover:bg-champagne transition shadow-xl shadow-bronze/20">
-                    Request Private Design Consultation →
+                <button type="submit" class="w-full py-4 rounded-full text-xs font-semibold tracking-wider uppercase bg-white text-black hover:bg-neutral-200 transition shadow-lg">
+                    Submit Private Inquiry →
                 </button>
-
-                <p class="text-center text-[10px] font-mono text-stone/40 mt-4">
-                    Studio Office: 8711 Burnet Rd E50, Austin, TX 78757 • Direct: (512) 585-9312
-                </p>
             </form>
         </div>
     </section>
 
     <!-- Footer -->
-    <footer class="py-16 px-6 border-t border-stone/10 text-center relative z-10 bg-obsidian">
-        <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 text-xs text-stone/40 font-mono">
-            <div>
-                © 2026 Elevate Austin Remodeling LLC. 8711 Burnet Rd E50, Austin, TX 78757.
-            </div>
-            <div class="flex items-center gap-6">
-                <a href="tel:5125859312" class="hover:text-bronze transition">512-585-9312</a>
+    <footer class="py-12 px-6 border-t border-white/10 text-center bg-black">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-[11px] text-inkMute font-mono">
+            <div>© 2026 Elevate Austin Remodeling LLC. 8711 Burnet Rd E50, Austin, TX 78757.</div>
+            <div class="flex items-center gap-4">
+                <a href="tel:5125859312" class="hover:text-white transition">512-585-9312</a>
                 <span>•</span>
-                <span class="text-stone/60">elevateaustinremodeling@gmail.com</span>
+                <span class="text-white">elevateaustinremodeling@gmail.com</span>
             </div>
             <div>
-                Architectural Prototype by <a href="https://parakra.vercel.app/" target="_blank" class="text-bronze hover:underline font-bold">Parakram</a>
+                Crafted by <a href="https://parakra.vercel.app/" target="_blank" class="text-white hover:underline font-bold">Parakram</a>
             </div>
         </div>
     </footer>
 
-    <!-- Three.js + GSAP + Lenis Script Engine -->
+    <!-- Instant Native Comparison Slider & Estimator Logic (0ms Lag, No Lenis Delay) -->
     <script>
-        // 1. Lenis Inertial Smooth Scroll
-        const lenis = new Lenis({
-            duration: 1.2,
-            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-            smooth: true
-        });
-        function raf(time) {
-            lenis.raf(time);
-            requestAnimationFrame(raf);
-        }
-        requestAnimationFrame(raf);
-
-        // 2. Three.js Ambient Particle & Dust Field
-        const canvas = document.getElementById('webgl-canvas');
-        const scene = new THREE.Scene();
-        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
-        camera.position.z = 30;
-
-        const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
-        renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-
-        // Create warm bronze dust particles
-        const particleCount = 280;
-        const geometry = new THREE.BufferGeometry();
-        const positions = new Float32Array(particleCount * 3);
-        const scales = new Float32Array(particleCount);
-
-        for (let i = 0; i < particleCount * 3; i += 3) {
-            positions[i] = (Math.random() - 0.5) * 60;
-            positions[i + 1] = (Math.random() - 0.5) * 60;
-            positions[i + 2] = (Math.random() - 0.5) * 40;
-            scales[i / 3] = Math.random() * 2 + 0.5;
-        }
-
-        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-
-        const material = new THREE.PointsMaterial({
-            color: 0xc5a880, // Warm Bronze
-            size: 0.18,
-            transparent: true,
-            opacity: 0.35,
-            blending: THREE.AdditiveBlending
-        });
-
-        const particles = new THREE.Points(geometry, material);
-        scene.add(particles);
-
-        // Interactive mouse parallax
-        let mouseX = 0;
-        let mouseY = 0;
-        window.addEventListener('mousemove', (e) => {
-            mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
-            mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
-        });
-
-        function animateThree() {
-            requestAnimationFrame(animateThree);
-            particles.rotation.y += 0.0006;
-            particles.rotation.x += 0.0003;
-            camera.position.x += (mouseX * 2 - camera.position.x) * 0.03;
-            camera.position.y += (-mouseY * 2 - camera.position.y) * 0.03;
-            renderer.render(scene, camera);
-        }
-        animateThree();
-
-        window.addEventListener('resize', () => {
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
-        });
-
-        // 3. Interactive Before/After Scroller
+        // 1. Instant Before/After Comparison
         const sliderWrap = document.getElementById('slider-wrap');
         const sliderAfter = document.getElementById('slider-after');
-        const sliderHandle = document.getElementById('slider-handle');
-        let isDragging = false;
+        const sliderBar = document.getElementById('slider-bar');
+        let isSliding = false;
 
-        function setSliderPosition(x) {
+        function updateSlider(clientX) {
             const rect = sliderWrap.getBoundingClientRect();
-            let percent = (x - rect.left) / rect.width;
-            percent = Math.max(0.05, Math.min(0.95, percent));
-            sliderAfter.style.width = `${percent * 100}%`;
-            sliderHandle.style.left = `${percent * 100}%`;
+            let ratio = (clientX - rect.left) / rect.width;
+            ratio = Math.max(0.05, Math.min(0.95, ratio));
+            sliderAfter.style.width = (ratio * 100) + '%';
+            sliderBar.style.left = (ratio * 100) + '%';
         }
 
         sliderWrap.addEventListener('mousedown', (e) => {
-            isDragging = true;
-            setSliderPosition(e.clientX);
+            isSliding = true;
+            updateSlider(e.clientX);
         });
-        window.addEventListener('mouseup', () => { isDragging = false; });
+        window.addEventListener('mouseup', () => { isSliding = false; });
         window.addEventListener('mousemove', (e) => {
-            if (isDragging) setSliderPosition(e.clientX);
+            if (isSliding) updateSlider(e.clientX);
         });
 
-        // Touch support
         sliderWrap.addEventListener('touchstart', (e) => {
-            isDragging = true;
-            setSliderPosition(e.touches[0].clientX);
-        });
-        window.addEventListener('touchend', () => { isDragging = false; });
+            isSliding = true;
+            updateSlider(e.touches[0].clientX);
+        }, { passive: true });
+        window.addEventListener('touchend', () => { isSliding = false; });
         window.addEventListener('touchmove', (e) => {
-            if (isDragging) setSliderPosition(e.touches[0].clientX);
-        });
+            if (isSliding) updateSlider(e.touches[0].clientX);
+        }, { passive: true });
 
-        // 4. Interactive Investment Calculator Logic
-        let basePrice = 75000;
+        // 2. Instant Estimator
+        let baseCost = 75000;
         const scopeBtns = document.querySelectorAll('.scope-btn');
         const sqftSlider = document.getElementById('sqft-slider');
         const sqftDisplay = document.getElementById('sqft-display');
         const estimateDisplay = document.getElementById('estimate-display');
-        const tierRadios = document.querySelectorAll('input[name="tier"]');
 
-        function updateEstimate() {
+        function calcBudget() {
             const sqft = parseInt(sqftSlider.value);
-            sqftDisplay.textContent = `${sqft.toLocaleString()} sq. ft.`;
-            
-            let tierMult = 1.0;
-            tierRadios.forEach(r => { if (r.checked) tierMult = parseFloat(r.value); });
-
-            const calculatedLow = Math.round((basePrice + (sqft * 45)) * tierMult);
-            const calculatedHigh = Math.round(calculatedLow * 1.38);
-
-            estimateDisplay.textContent = `$${calculatedLow.toLocaleString()} – $${calculatedHigh.toLocaleString()}`;
+            sqftDisplay.textContent = sqft.toLocaleString() + ' sq. ft.';
+            const low = Math.round(baseCost + (sqft * 45));
+            const high = Math.round(low * 1.38);
+            estimateDisplay.textContent = '$' + low.toLocaleString() + ' – $' + high.toLocaleString();
         }
 
         scopeBtns.forEach(btn => {
             btn.addEventListener('click', () => {
                 scopeBtns.forEach(b => {
-                    b.classList.remove('border-bronze', 'bg-bronze/10');
-                    b.classList.add('border-stone/10', 'bg-charcoal/60');
+                    b.classList.remove('border-white', 'bg-white', 'text-black');
+                    b.classList.add('border-white/10', 'bg-surfaceCard', 'text-inkBody');
                 });
-                btn.classList.remove('border-stone/10', 'bg-charcoal/60');
-                btn.classList.add('border-bronze', 'bg-bronze/10');
-                basePrice = parseInt(btn.getAttribute('data-price'));
-                updateEstimate();
+                btn.classList.remove('border-white/10', 'bg-surfaceCard', 'text-inkBody');
+                btn.classList.add('border-white', 'bg-white', 'text-black');
+                baseCost = parseInt(btn.getAttribute('data-price'));
+                calcBudget();
             });
         });
 
-        sqftSlider.addEventListener('input', updateEstimate);
-        tierRadios.forEach(r => r.addEventListener('change', updateEstimate));
-        updateEstimate();
+        sqftSlider.addEventListener('input', calcBudget);
+        calcBudget();
     </script>
 </body>
 </html>
